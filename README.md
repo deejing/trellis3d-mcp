@@ -25,13 +25,22 @@ Everything runs on your own computer. There is no account with a 3D service and 
 | | Windows | Mac |
 |---|---|---|
 | Hardware | NVIDIA GPU (RTX 30/40/50), **8 GB** video memory or more, 16 GB recommended | **Apple Silicon** (M1 or newer), **24 GB** memory or more, 32 GB recommended |
-| System | Windows 10/11 with WSL2, NVIDIA driver 570 or newer | current macOS, Xcode command line tools, Python 3.11 or newer |
+| System | Windows 10/11 with WSL2, NVIDIA driver 570 or newer | current macOS, Xcode with the Metal Toolchain (see below), Python 3.11 or newer |
 | Disk space | about 45 GB | about 30 GB |
 | Backend | Microsoft's TRELLIS.2 in Ubuntu 22.04 (WSL2) | [trellis-silicon](https://github.com/sanchez-kim/trellis-silicon) (community port to Metal) |
 | Time per model | about 1 min (resolution 512) to 3 min (1024_cascade) on an RTX 4080 | about 3–5 min (resolution 512) according to trellis-silicon |
 | Status | **tested** (RTX 4080, Windows 11) | **untested** – please report back in an issue |
 
 Intel Macs and AMD GPUs do not work, because TRELLIS.2 needs CUDA or Apple's Metal.
+
+**Mac: Metal Toolchain.** trellis-silicon compiles its own Metal shaders (for example in `mtlbvh`). Since Xcode 26 the Metal compiler is no longer part of Xcode itself but a separate download, and the command line tools alone are not enough. Before installing:
+
+```bash
+xcode-select -p                                   # must point to Xcode.app, not CommandLineTools
+sudo xcode-select -s /Applications/Xcode.app/Contents/Developer   # only if it does not
+xcodebuild -downloadComponent MetalToolchain      # about 700 MB
+xcrun -sdk macosx metal --version                 # must print a version
+```
 
 ## Installation
 
@@ -74,7 +83,7 @@ Or download the ZIP, unzip it and start `install.command` with **right-click →
 
 The installer
 - checks the chip, memory, Python and the Xcode command line tools;
-- fetches [trellis-silicon](https://github.com/sanchez-kim/trellis-silicon) into `backend/` and sets it up, including the Metal toolchain;
+- fetches [trellis-silicon](https://github.com/sanchez-kim/trellis-silicon) into `backend/` and sets it up, and downloads the Metal Toolchain if it is missing; if that fails (no full Xcode), it continues with a slower fallback without the Metal backends (see [Requirements](#requirements));
 - guides you through logging in to Hugging Face;
 - downloads the models (about 17 GB);
 - registers the MCP server `trellis3d` with Claude Code.
@@ -201,6 +210,7 @@ After that you can delete the repository folder.
 | "access MISSING" | wait for the access on Hugging Face, then run the installer again |
 | "Not logged in to Hugging Face" | run the installer again and log in at the Hugging Face step |
 | Not enough video memory / very slow | use resolution `512` (`resolution` or `--resolution 512`) |
+| Mac: `Building wheel for mtlbvh … error` with `cannot execute tool 'metal' due to missing Metal Toolchain` | the Metal Toolchain is missing: run `xcodebuild -downloadComponent MetalToolchain` (needs full Xcode, see [Requirements](#requirements)), check with `xcrun -sdk macosx metal --version`, then run the installer again |
 | Mac: runs keep getting slower | the Mac is too hot; let it cool down (see trellis-silicon) |
 | Claude does not know the tool | open a new session; `claude mcp list` shows whether `trellis3d` is connected |
 

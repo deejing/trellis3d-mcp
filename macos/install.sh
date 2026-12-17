@@ -97,10 +97,18 @@ install_backend() {
   git -C "$BACKEND" checkout -q "$TRELLIS_SILICON_REF"
   info "Version: $(git -C "$BACKEND" log -1 --format='%h %cd' --date=short)"
 
-  if xcrun -f metal >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain; then
-    info 'Metal toolchain available'
+  # "xcrun -f metal" is not enough: since Xcode 26 it finds a stub even when the Metal Toolchain
+  # (a separate download) is missing, and the build then fails in mtlbvh. Run the compiler instead.
+  metal_ok() { xcrun -sdk macosx metal --version >/dev/null 2>&1; }
+  if ! metal_ok; then
+    info 'Metal Toolchain missing: downloading it (about 700 MB, needs full Xcode)'
+    xcodebuild -downloadComponent MetalToolchain || true
+  fi
+  if metal_ok; then
+    info 'Metal Toolchain available'
   else
-    caution 'Metal toolchain not available: using the slower fallback (SKIP_METAL=1).'
+    caution 'Metal Toolchain not available: using the slower fallback (SKIP_METAL=1).'
+    caution 'For the fast path: install Xcode, run "xcodebuild -downloadComponent MetalToolchain", then start again.'
     export SKIP_METAL=1
   fi
 
