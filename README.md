@@ -28,8 +28,8 @@ Everything runs on your own computer. There is no account with a 3D service and 
 | System | Windows 10/11 with WSL2, NVIDIA driver 570 or newer | current macOS, Xcode with the Metal Toolchain (see below), Python 3.11 or newer |
 | Disk space | about 45 GB | about 30 GB |
 | Backend | Microsoft's TRELLIS.2 in Ubuntu 22.04 (WSL2) | [trellis-silicon](https://github.com/sanchez-kim/trellis-silicon) (community port to Metal) |
-| Time per model | about 1 min (resolution 512) to 3 min (1024_cascade) on an RTX 4080 | about 3–5 min (resolution 512) according to trellis-silicon |
-| Status | **tested** (RTX 4080, Windows 11) | **untested** – please report back in an issue |
+| Time per model | about 1 min (resolution 512) to 3 min (1024_cascade) on an RTX 4080 | about 10 min (1024_cascade) on an M3 Pro with 36 GB; 512 is faster |
+| Status | **tested** (RTX 4080, Windows 11) | **tested** (M3 Pro, 36 GB, macOS 26) |
 
 Intel Macs and AMD GPUs do not work, because TRELLIS.2 needs CUDA or Apple's Metal.
 
@@ -74,7 +74,7 @@ Options for `install.bat`: `-Distro <name>` (another WSL distribution name), `-N
 ### 2b. Mac (Apple Silicon)
 
 ```bash
-git clone https://github.com/YOUR-NAME/trellis3d-mcp.git ~/trellis3d
+git clone https://github.com/deejing/trellis3d-mcp.git ~/trellis3d
 cd ~/trellis3d
 bash install.command
 ```
