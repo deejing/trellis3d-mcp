@@ -1,0 +1,11 @@
+# Installation and results (stay local)
+wsl/
+backend/
+config.json
+output/*
+!output/.gitkeep
+input/*
+!input/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
